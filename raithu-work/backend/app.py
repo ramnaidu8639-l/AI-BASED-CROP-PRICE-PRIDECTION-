@@ -1,10 +1,23 @@
 from pathlib import Path
-from dotenv import load_dotenv
-from flask import Flask, jsonify, send_from_directory
-from flask_cors import CORS
+from importlib import import_module
+
+try:
+    flask = import_module("flask")
+    Flask = flask.Flask
+    jsonify = flask.jsonify
+    send_from_directory = flask.send_from_directory
+    CORS = import_module("flask_cors").CORS
+except ImportError as exc:
+    raise RuntimeError(
+        "Missing Flask dependencies. Install them with: pip install flask flask-cors"
+    ) from exc
 
 BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / ".env")
+try:
+    dotenv = import_module("dotenv")
+    dotenv.load_dotenv(BASE_DIR / ".env")
+except ImportError:
+    pass
 
 from config import Config, PROJECT_DIR  # noqa: E402
 from database import init_db, close_db  # noqa: E402
