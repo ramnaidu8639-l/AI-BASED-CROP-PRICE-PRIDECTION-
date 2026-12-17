@@ -1,0 +1,6 @@
+.env
+venv/
+__pycache__/
+*.pyc
+raithu_mitra.db
+ml/price_model.joblib

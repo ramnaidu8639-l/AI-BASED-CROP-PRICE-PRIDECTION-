@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#174c35" />
+  <title>Raithu Mitra — Crop Price AI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-art">
+      <div class="brand-mark">🌾</div>
+      <p class="eyebrow">SMART FARMING • BETTER DECISIONS</p>
+      <h1>Know your crop.<br><span>Know your price.</span></h1>
+      <p class="login-copy">Weather insights and crop price estimates, made simple for every farmer.</p>
+      <div class="field-art"><span>🌱</span><span>🌾</span><span>🌿</span></div>
+    </div>
+    <form id="loginForm" class="login-card">
+      <div class="small-brand">🌾 RAITHU MITRA</div>
+      <h2>Welcome, farmer!</h2>
+      <p class="muted" id="authIntro">Create your farmer account to get started.</p>
+      <div id="registerFields">
+        <label for="farmerName">Your name</label><input id="farmerName" maxlength="80" placeholder="Enter your name" />
+        <label for="farmerMobile">Mobile number</label><input id="farmerMobile" type="tel" placeholder="10-digit mobile number" />
+        <label for="farmerLocation">Village / district</label><input id="farmerLocation" placeholder="e.g. Katrenikona, Andhra Pradesh" />
+        <button type="button" class="outline-btn location-btn" id="detectLocation">📍 Use my current location</button>
+        <p class="tiny muted" id="locationStatus" role="status">Allow location access to detect your area and choose a suggested language. You can change it anytime.</p>
+      </div>
+      <label for="farmerEmail">Email</label><input id="farmerEmail" type="email" required autocomplete="username" placeholder="you@example.com" />
+      <label for="farmerPassword">Password</label><input id="farmerPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters" />
+      <label for="languageSelect">Language (suggested from your location)</label>
+      <select id="languageSelect">
+        <option value="en">English</option><option value="te">తెలుగు — Telugu</option>
+        <option value="hi">हिन्दी — Hindi</option><option value="ta">தமிழ் — Tamil</option>
+        <option value="kn">ಕನ್ನಡ — Kannada</option><option value="ml">മലയാളം — Malayalam</option>
+        <option value="mr">मराठी — Marathi</option><option value="bn">বাংলা — Bengali</option>
+        <option value="pa">ਪੰਜਾਬੀ — Punjabi</option><option value="gu">ગુજરાતી — Gujarati</option>
+        <option value="or">ଓଡ଼ିଆ — Odia</option><option value="ur">اردو — Urdu</option>
+      </select>
+      <button class="primary-btn full" id="authSubmit" type="submit">Create my account <span>→</span></button>
+      <p class="tiny muted" id="authError" role="alert"></p>
+      <p class="tiny muted"><span id="authSwitchText">Already registered?</span> <button type="button" class="text-btn" id="authSwitch">Log in</button></p>
+    </form>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand"><span class="brand-icon">🌾</span><span>Raithu<span class="brand-light">Mitra</span></span></div>
+      <div class="profile-mini">
+        <div class="avatar" id="avatar">F</div>
+        <div class="profile-mini-text"><strong id="sideName">Farmer</strong><span id="sideLanguage">English</span></div>
+        <button class="icon-btn" id="editProfileBtn" title="Edit profile">✎</button>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-link active" data-target="overview"><span>▦</span> <b data-i18n="overview">Overview</b></button>
+      <button class="nav-link" data-target="prediction"><span>⌁</span> <b data-i18n="prediction">Price prediction</b></button>
+      <button class="nav-link" data-target="assistant"><span>◌</span> <b data-i18n="assistant">AI assistant</b></button>
+      <div class="sidebar-bottom">
+        <button class="nav-link" id="settingsBtn"><span>⚙</span> <b data-i18n="settings">API settings</b></button>
+        <button class="nav-link" id="logoutBtn"><span>↪</span> <b data-i18n="logout">Log out</b></button>
+        <div class="help-note"><span>🌱</span><p>Plan smarter.<br><strong>Grow better.</strong></p></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div><p class="eyebrow dark-eyebrow" data-i18n="workspace">FARMER WORKSPACE</p><h2 id="greeting">Good day!</h2></div>
+        <div class="top-actions"><span class="live-dot"></span><span class="muted small">Backend connected</span><button class="top-avatar" id="topProfile">F</button></div>
+      </header>
+
+      <section id="overview" class="page-section">
+        <div class="welcome-banner">
+          <div><p class="banner-kicker" data-i18n="welcomeBack">WELCOME BACK</p><h1><span id="welcomeName">Farmer</span>, let's plan your next harvest.</h1><p>Check local conditions and explore an indicative crop price estimate.</p></div>
+          <div class="banner-emoji">🌾</div>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow dark-eyebrow">TODAY AT A GLANCE</p><h3 data-i18n="quickOverview">Quick overview</h3></div><span class="date-pill" id="todayDate"></span></div>
+        <div class="weather-grid">
+          <div class="weather-card weather-main"><div class="card-top"><span data-i18n="weather">Weather conditions</span><span>☀️</span></div><div class="weather-temp"><strong id="weatherTemp">—</strong><span>°C</span></div><h3 id="weatherCondition">Weather not loaded</h3><p id="weatherLocation">Enter your location below</p><div class="weather-stats"><span>💧 Humidity <b id="humidityValue">—</b></span><span>💨 Wind <b id="windValue">—</b></span><span>🌧 Rain <b id="rainValue">—</b></span></div></div>
+          <div class="weather-card weather-input"><div class="card-top"><span>Set your field conditions</span><span>⌖</span></div><label for="locationInput">Village / district</label><input id="locationInput" placeholder="e.g. Amalapuram" /><button class="outline-btn" id="weatherUpdate">Update conditions</button><p class="tiny muted">Live weather is retrieved from Open-Meteo when you update.</p></div>
+        </div>
+
+        <div class="section-heading crop-heading"><div><p class="eyebrow dark-eyebrow">MARKET INSIGHTS</p><h3 data-i18n="priceSnapshot">Crop price snapshot</h3></div><button class="text-btn" data-go="prediction">View prediction →</button></div>
+        <div class="prediction-preview">
+          <div class="preview-copy"><div class="tag">MODEL OUTPUT</div><h3 id="previewCrop">Paddy (Rice)</h3><p>Indicative market price per quintal</p><div class="preview-price" id="previewPrice">Not available <small>until model is trained</small></div><span class="trend">Train the model to see a price forecast</span></div>
+          <div class="preview-chart"><canvas id="miniChart" aria-label="Illustrative crop price trend"></canvas></div>
+        </div>
+        <div class="disclaimer">ⓘ Estimates shown in demo mode are illustrative, not live mandi prices or guaranteed AI forecasts. Verify rates with your nearest market before selling.</div>
+      </section>
+
+      <section id="prediction" class="page-section hidden">
+        <div class="page-title"><div><p class="eyebrow dark-eyebrow">MARKET INTELLIGENCE</p><h2 data-i18n="predictionTitle">Crop price prediction</h2><p class="muted">Choose your crop and conditions to explore an indicative price outlook.</p></div><span class="soft-icon">📈</span></div>
+        <div class="form-panel">
+          <div class="form-grid">
+            <div><label for="cropSelect">Select crop</label><select id="cropSelect"><option value="Paddy">Paddy (Rice)</option><option value="Maize">Maize</option><option value="Cotton">Cotton</option><option value="Chilli">Chilli</option><option value="Groundnut">Groundnut</option><option value="Turmeric">Turmeric</option><option value="Tomato">Tomato</option><option value="Onion">Onion</option><option value="Sugarcane">Sugarcane</option><option value="Red gram">Red gram</option></select></div>
+            <div><label for="seasonSelect">Season</label><select id="seasonSelect"><option>Kharif</option><option>Rabi</option><option>Summer</option></select></div>
+            <div><label for="soilSelect">Soil type</label><select id="soilSelect"><option>Alluvial</option><option>Black soil</option><option>Red soil</option><option>Sandy</option><option>Clay</option></select></div>
+            <div><label for="marketInput">Nearby market / mandi</label><input id="marketInput" placeholder="e.g. Kakinada" /></div>
+            <div><label for="stateInput">State</label><input id="stateInput" value="Andhra Pradesh" /></div>
+            <div><label for="districtInput">District</label><input id="districtInput" placeholder="e.g. Konaseema" /></div>
+            <div><label for="horizonSelect">Prediction period</label><select id="horizonSelect"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div>
+          </div>
+          <button id="predictBtn" class="primary-btn">Generate ML prediction <span>→</span></button>
+          <button id="marketBtn" class="outline-btn" type="button">Check actual mandi prices</button>
+          <p id="predictionError" class="tiny muted" role="status"></p>
+          <div id="marketResults" class="tiny muted"></div>
+        </div>
+        <div id="predictionResult" class="result-panel">
+          <div class="result-head"><div><span class="tag">MODEL OUTPUT</span><h3 id="resultCrop">Paddy (Rice)</h3><p class="muted" id="resultMarket">Indicative estimate • per quintal</p></div><div class="result-price"><strong id="resultPrice">—</strong><span>per quintal</span></div></div>
+          <div class="chart-wrap"><div class="chart-title"><div><strong>Price outlook</strong><p class="muted tiny">Prediction output and model error range; not a guaranteed price</p></div><span class="chart-legend"><i></i> Estimated price</span></div><canvas id="priceChart" aria-label="Illustrative crop price prediction chart"></canvas></div>
+          <div class="result-foot"><span>✓ Estimate updated from selected inputs</span><span id="resultRange">No trained model connected</span></div>
+        </div>
+        <div class="disclaimer">Predictions are estimates, not guaranteed prices. A trained model and genuine historical mandi dataset must be installed before predictions are available.</div>
+      </section>
+
+      <section id="assistant" class="page-section hidden">
+        <div class="page-title"><div><p class="eyebrow dark-eyebrow">YOUR FARMING COMPANION</p><h2 data-i18n="assistantTitle">Ask the AI assistant</h2><p class="muted">Ask about crop prices, market timing, weather, or farming practices.</p></div><span class="soft-icon">✦</span></div>
+        <div class="chat-layout">
+          <div class="chat-card">
+            <div class="chat-header"><div class="ai-avatar">✦</div><div><strong>Raithu AI</strong><span><i class="live-dot"></i> <span id="aiStatus">Demo assistant ready</span></span></div><button class="clear-chat" id="clearChat">Clear chat</button></div>
+            <div id="chatMessages" class="chat-messages"><div class="message assistant"><div class="message-avatar">✦</div><div class="bubble"><strong>Namaste! 👋</strong><p>I can help you understand crop prices and farming decisions. The assistant uses the secure server-side AI connection when configured by the site administrator.</p></div></div></div>
+            <div class="suggestions"><button class="suggestion">What is a good time to sell paddy?</button><button class="suggestion">How does rain affect crop prices?</button></div>
+            <form id="chatForm" class="chat-input"><input id="chatInput" placeholder="Ask something about your farm..." autocomplete="off" /><button aria-label="Send message" type="submit">➤</button></form>
+            <p class="tiny muted chat-foot">AI responses can be inaccurate. Confirm important decisions with local agriculture experts.</p>
+          </div>
+          <aside class="chat-aside"><div class="tip-card"><span>💡</span><h3>Ask better questions</h3><p>Include your crop, district, season, and nearby market to get more useful guidance.</p></div><div class="tip-card green-tip"><span>🌱</span><h3>Local knowledge matters</h3><p>AI guidance is a starting point. Local mandi rates and agriculture officers provide important ground truth.</p></div></aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="profileModal" class="modal hidden"><form id="profileForm" class="modal-card"><button type="button" class="modal-close" data-close="profileModal">×</button><p class="eyebrow dark-eyebrow">YOUR ACCOUNT</p><h2>Edit farmer profile</h2><label for="editName">Full name</label><input id="editName" required maxlength="80" /><label for="editMobile">Mobile number</label><input id="editMobile" type="tel" /><label for="editLocation">Village / district</label><input id="editLocation" required /><label for="editLanguage">Preferred language</label><select id="editLanguage"><option value="en">English</option><option value="te">తెలుగు — Telugu</option><option value="hi">हिन्दी — Hindi</option><option value="ta">தமிழ் — Tamil</option><option value="kn">ಕನ್ನಡ — Kannada</option><option value="ml">മലയാളം — Malayalam</option><option value="mr">मराठी — Marathi</option><option value="bn">বাংলা — Bengali</option><option value="pa">ਪੰਜਾਬੀ — Punjabi</option><option value="gu">ગુજરાતી — Gujarati</option><option value="or">ଓଡ଼ିଆ — Odia</option><option value="ur">اردو — Urdu</option></select><button class="primary-btn full" type="submit">Save profile</button></form></div>
+
+  <div id="settingsModal" class="modal hidden"><div class="modal-card settings-card"><button type="button" class="modal-close" data-close="settingsModal">×</button><p class="eyebrow dark-eyebrow">SERVER CONFIGURATION</p><h2>AI connection status</h2><p class="muted small">Your AI provider key is stored in backend/.env on the server. It is never entered or saved in this browser.</p><p id="serverAiStatus" class="tiny muted">Checking server configuration…</p><button type="button" class="primary-btn full" data-close="settingsModal">Close</button></div></div>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
