@@ -27,7 +27,7 @@ pip install -r requirements.txt
 5. Copy `.env.example` to `.env` in the `backend` folder. Set a long random `FLASK_SECRET_KEY`. Add external API values only when you have them.
 6. Start the server:
 
-```powershell
+```powershell 
 python app.py
 ```
 7. Open **http://127.0.0.1:5000**. Do not open `index.html` directly or use Live Server for this integrated version. Flask serves both frontend and API on the same origin.
