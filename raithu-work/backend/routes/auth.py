@@ -1,10 +1,29 @@
+import hashlib
+import hmac
 import re
+import secrets
 from flask import Blueprint, request, jsonify, session, g
-from werkzeug.security import generate_password_hash, check_password_hash
 from database import get_db, insert_farmer
 from utils.auth import login_required
 
 auth_bp = Blueprint("auth", __name__)
+
+
+def generate_password_hash(password):
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000)
+    return f"pbkdf2_sha256${salt}${digest.hex()}"
+
+
+def check_password_hash(password_hash, password):
+    try:
+        algorithm, salt, digest = password_hash.split("$", 2)
+        if algorithm != "pbkdf2_sha256":
+            return False
+        candidate = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000).hex()
+        return hmac.compare_digest(candidate, digest)
+    except (AttributeError, ValueError):
+        return False
 
 @auth_bp.post("/register")
 def register():

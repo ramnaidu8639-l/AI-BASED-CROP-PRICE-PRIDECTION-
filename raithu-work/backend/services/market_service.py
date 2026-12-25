@@ -1,6 +1,17 @@
+import importlib
+import os
+
+import json
 import requests
-from flask import current_app
+from urllib.parse import urlencode
+from urllib.request import urlopen
+
 from database import get_db
+
+try:
+    current_app = importlib.import_module("flask").current_app
+except (ImportError, AttributeError):
+    current_app = None
 
 DATA_GOV_URL = "https://api.data.gov.in/resource/{resource_id}"
 

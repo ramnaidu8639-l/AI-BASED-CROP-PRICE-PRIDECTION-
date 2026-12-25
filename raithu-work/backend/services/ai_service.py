@@ -1,4 +1,7 @@
-import requests
+import json
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
 from flask import current_app
 
 def answer_farmer(question, language, farmer_name):
@@ -11,10 +14,17 @@ def answer_farmer(question, language, farmer_name):
       f"Address the farmer as {farmer_name}. Reply in language code {language}. "
       "Never invent live mandi prices, weather observations, government schemes, or pesticide dosages. "
       "Clearly say when reliable local data is not connected. Give practical, cautious advice.")
-    response = requests.post(f"{base}/chat/completions", headers={
-        "Authorization": f"Bearer {key}", "Content-Type": "application/json"
-    }, json={"model": model, "messages": [
+    payload = json.dumps({"model": model, "messages": [
         {"role": "system", "content": system}, {"role": "user", "content": question}
-    ], "temperature": 0.3}, timeout=45)
-    response.raise_for_status()
-    return response.json()["choices"][0]["message"]["content"]
+    ], "temperature": 0.3}).encode("utf-8")
+    request = Request(f"{base}/chat/completions", data=payload, headers={
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json"
+    })
+    try:
+        with urlopen(request, timeout=45) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except HTTPError as exc:
+        raise RuntimeError(f"AI API request failed with status {exc.code}") from exc
+    except URLError as exc:
+        raise RuntimeError("Could not connect to the AI API") from exc
+    return result["choices"][0]["message"]["content"]

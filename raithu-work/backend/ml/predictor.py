@@ -1,12 +1,36 @@
 from pathlib import Path
-import joblib
-import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
+
+# Load joblib through importlib so Pylance can provide a clear installation error
+# if the dependency is unavailable.
+try:
+    import importlib
+
+    joblib = importlib.import_module("joblib")
+except ImportError as e:
+    raise ImportError("joblib is required for this module. Please install it with 'pip install joblib'.") from e
+
+
+# Load pandas through importlib so Pylance can provide a clear installation error
+# if the dependency is unavailable.
+try:
+    import importlib
+    pd = importlib.import_module("pandas")
+except ImportError as e:
+    raise ImportError("pandas is required for this module. Please install it with 'pip install pandas'.") from e
+
+# Load scikit-learn through importlib so Pylance can avoid resolving package internals
+# and provide a clear installation error if the dependency is unavailable.
+try:
+    import importlib
+
+    ColumnTransformer = getattr(importlib.import_module("sklearn.compose"), "ColumnTransformer")
+    RandomForestRegressor = getattr(importlib.import_module("sklearn.ensemble"), "RandomForestRegressor")
+    mean_absolute_error = getattr(importlib.import_module("sklearn.metrics"), "mean_absolute_error")
+    train_test_split = getattr(importlib.import_module("sklearn.model_selection"), "train_test_split")
+    Pipeline = getattr(importlib.import_module("sklearn.pipeline"), "Pipeline")
+    OneHotEncoder = getattr(importlib.import_module("sklearn.preprocessing"), "OneHotEncoder")
+except ImportError as e:
+    raise ImportError("scikit-learn is required for this module. Please install it with 'pip install scikit-learn'.") from e
 
 MODEL_PATH = Path(__file__).resolve().parent / "price_model.joblib"
 DATA_PATH = Path(__file__).resolve().parent.parent / "datasets" / "historical_prices.csv"

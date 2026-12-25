@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify, g, current_app
+from flask import Blueprint, request, jsonify, g, current_app  # If you see an import warning, ensure your virtual environment is activated and Flask is installed
 from database import get_db
 from utils.auth import login_required
 from services.weather_service import get_weather

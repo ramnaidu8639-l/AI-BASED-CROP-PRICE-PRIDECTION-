@@ -1,6 +1,7 @@
 import os
 import sqlite3
-from flask import current_app, g
+
+from flask import current_app, g  # type: ignore[import-not-found]
 
 SQLITE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS farmers (
@@ -129,7 +130,7 @@ def _is_oracle():
 def get_db():
     if "db" not in g:
         if _is_oracle():
-            import oracledb
+            import oracledb  # type: ignore[import-not-found]
             conn = oracledb.connect(
                 user=current_app.config["ORACLE_USER"],
                 password=current_app.config["ORACLE_PASSWORD"],
